@@ -127,7 +127,7 @@
 
 @font-face {
   font-family: "Bolaro Regular";
-  src: url("./fonts/Bolaro-Regular.ttf") format("truetype");
+  src: url("../public/fonts/Bolaro-Regular.ttf") format("truetype");
 }
 :root { --ui-font: 'Bolaro Regular', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; }
 html,body,#root { font-family: var(--ui-font); }
