@@ -4,7 +4,7 @@ import "./globals.css";
 import localFont from 'next/font/local';
 
 const bolaroFont = localFont({
-  src: '../public/fonts/Bolaro-Regular.ttf',
+  src: '../public/fonts/Bolaro-Regular.ttf', // Path to your local font file
   variable: '--font-bolaro', // This defines the CSS variable
 });
 
