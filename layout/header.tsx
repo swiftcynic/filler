@@ -54,7 +54,7 @@ export default function Header({ players = [{ name: 'Red Team', score: 0 }, { na
   return (
     <header className="fixed top-0 left-0 right-0 flex items-center z-50 bg-transparent pointer-events-auto py-4">
         <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-            <img src="/filler.svg" alt="Filler logo" className="h-32 w-auto" />
+            <img src="./filler.svg" alt="Filler logo" className="h-32 w-auto" />
         </div>
         <div className="w-full px-2 flex items-center justify-between">
             {left ? <PlayerBlock p={left} alignRight={false} /> : <div />}
