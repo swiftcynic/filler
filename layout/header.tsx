@@ -38,13 +38,13 @@ export default function Header({ players = [{ name: 'Red Team', score: 0 }, { na
     const isRed = lower.includes('red')
     const isBlue = lower.includes('blue')
     // Avatar background: team colors for red/blue, otherwise deterministic color
-    const avatarClass = isRed ? 'bg-red-600' : isBlue ? 'bg-blue-400' : ''
+    const avatarClass = isRed ? 'bg-red-600' : isBlue ? 'bg-sky-500' : ''
     const avatarStyle = !isRed && !isBlue ? { backgroundColor: avatarColor(p.name) } : undefined
 
     return (
       <div className={`flex items-center gap-4 px-2 ${alignRight ? 'flex-row-reverse text-right' : 'text-left'}`}>
         <div className={`flex flex-col ${alignRight ? 'items-end' : 'items-start'} leading-none`}>
-          <span className={isRed ? 'text-red-600 text-4xl text-shadow-white' : isBlue ? 'text-blue-400 text-4xl' : 'text-gray-700 text-4xl'}>{p.name}</span>
+          <span className={isRed ? 'text-red-600 text-4xl text-shadow-white' : isBlue ? 'text-sky-500 text-4xl' : 'text-gray-700 text-4xl'}>{p.name}</span>
           <span className="text-8xl text-white font-extrabold">{p.score.toString().padStart(2, '0')}</span>
         </div>
       </div>
@@ -52,9 +52,9 @@ export default function Header({ players = [{ name: 'Red Team', score: 0 }, { na
   }
 
   return (
-    <header className="fixed top-0 left-0 right-0 flex items-center z-50 bg-transparent pointer-events-auto py-4">
+    <header className="fixed top-0 left-0 right-0 h-[16vh] flex items-center z-50 bg-transparent pointer-events-auto">
         <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-            <img src="./filler.svg" alt="Filler logo" className="h-32 w-auto" />
+            <img src="./filler.svg" alt="Filler logo" className="h-[15vh] w-auto" />
         </div>
         <div className="w-full px-2 flex items-center justify-between">
             {left ? <PlayerBlock p={left} alignRight={false} /> : <div />}
