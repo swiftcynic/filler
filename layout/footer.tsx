@@ -1,6 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+
+import Guide from './guide'
+
 import { COLORS } from '../lib/constants'
 import type { BoardProps } from '@/lib/board'
 

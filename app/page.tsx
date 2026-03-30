@@ -1,13 +1,14 @@
 "use client";
 
-import Image from "next/image";
-import { act, use, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import Header from "@/layout/header";
 import Footer from "@/layout/footer";
 import GameBoard from "@/layout/game";
+import Guide from "@/layout/guide";
 
 import { Vortex } from "../components/ui/vortex";
+
 
 import type { BoardProps } from "@/lib/board";
 import { BOARD } from "@/lib/board";
@@ -17,6 +18,7 @@ import { COLORS, BOARD_WIDTH, BOARD_HEIGHT } from '@/lib/constants'
 export default function Home() {
 
   const [board, setBoard] = useState<BoardProps>(BOARD);
+  const [showGameOver, setShowGameOver] = useState(false)
 
   const [playerAScore, setPlayerAScore] = useState(1);
   const [playerBScore, setPlayerBScore] = useState(1);
@@ -111,6 +113,20 @@ export default function Home() {
     console.log(`Selected color: ${color} -> ${key}`)
   };
 
+  // detect game over (all cells allocated)
+  useEffect(() => {
+    const total = board.redAllocs.length + board.blueAllocs.length
+    const max = BOARD_WIDTH * BOARD_HEIGHT
+    if (total >= max && !showGameOver) setShowGameOver(true)
+   }, [board, showGameOver])
+
+  const resetGame = () => {
+    setBoard(BOARD)
+    setPlayerAScore(1)
+    setPlayerBScore(1)
+    setShowGameOver(false)
+  }
+
   return (
     <Vortex
       backgroundColor="black"
@@ -140,6 +156,40 @@ export default function Home() {
           <Footer board={board} onColorSelect={handleColorSelect} />
         </main>
       </div>
-    </Vortex>
-  );
-}
+      <div className='absolute left-4 bottom-4'>
+        <Guide />
+      </div>
+      {/* Game over modal with confetti */}
+      {showGameOver && (
+        <div className="fixed inset-0 z-60 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/60" />
+          <div className="relative z-50 p-8 w-2xl max-w-2xl text-center">
+            {/* determine winner and map color */}
+            {(function(){
+              const redCount = board.redAllocs.length
+              const blueCount = board.blueAllocs.length
+              const winner = redCount > blueCount ? 'red' : blueCount > redCount ? 'blue' : 'tie'
+              const winnerColorKey = winner === 'red' ? board.redActiveColor : winner === 'blue' ? board.blueActiveColor : null
+              const letterColors = COLORS.map(c => c.className.replace('bg-', 'text-'))
+              return (
+                <div className={`bg-black/75 outline-4 ${winner === "red" ? "outline-red-600" : winner === "blue" ? "outline-sky-500" : "outline-gray-500"} p-6`}>
+                  <h2 className="text-6xl mb-4">
+                    {'Game Over!'.split('').map((ch, i) => (
+                      <span key={i} className={`${letterColors[i % letterColors.length]}`}>
+                        {ch === ' ' ? '\u00A0' : ch}
+                      </span>
+                    ))}
+                  </h2>
+                  <p className={`mb-4 text-4xl ${winner === "red" ? "text-red-600" : winner === "blue" ? "text-sky-500" : "text-white"}`}>
+                    {winner === 'red' ? 'Red Team wins!' : winner === 'blue' ? 'Blue Team wins!' : "It's a tie!"}
+                  </p>
+                  <button onClick={resetGame} className="px-4 py-2 bg-indigo-600 text-xl text-white rounded-md">Play Again</button>
+                </div>
+              )
+            })()}
+          </div>
+        </div>
+      )}
+     </Vortex>
+   );
+ }

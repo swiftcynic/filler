@@ -52,7 +52,7 @@ export default function Header({ players = [{ name: 'Red Team', score: 0 }, { na
   }
 
   return (
-    <header className="fixed top-0 left-0 right-0 h-[16vh] flex items-center z-50 bg-transparent pointer-events-auto">
+    <header className="fixed top-0 left-0 right-0 h-[16vh] flex items-center z-10 bg-transparent pointer-events-auto">
         <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none">
             <img src="./filler.svg" alt="Filler logo" className="h-[15vh] w-auto" />
         </div>
