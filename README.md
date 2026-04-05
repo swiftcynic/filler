@@ -1,36 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Filler
 
-## Getting Started
+A small competitive color-capture game built with Next.js and Tailwind CSS.
 
-First, run the development server:
+Players: Red Team vs Blue Team. Each player starts with one allocated block (Red = bottom-left, Blue = top-right). On your turn you pick a color from the palette — all orthogonally adjacent cells of that color next to any of your allocated cells are captured (contiguous regions included). Players alternate until the whole board is owned. Highest cell count wins.
 
-```bash
-npm run dev
+## Features
+
+- 8×7 board with deterministic random color generation
+- No adjacent cells of the same color at board generation
+- Two-player capture mechanics with allocation tracking
+- Visual, responsive UI using Tailwind CSS
+- Confetti celebration using `react-canvas-confetti` when the game ends
+- Accessible help modal explaining rules
+
+## Quick demo
+
+- Red starts and is allocated the bottom-left cell.
+- Blue starts and is allocated the top-right cell.
+- Choose a color from the bottom palette to capture matching adjacent cells.
+
+## Install
+
+Requirements:
+- Node 18+ (or the version required by the project)
+- npm or yarn
+
+From the project root:
+
+```zsh
+npm install
 # or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# yarn
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Ensure the following optional dependencies are installed if you use the features in this repo:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- react-canvas-confetti (used for the celebration)
+- scternity-ui (used for the Vortex background in the demo)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Install them explicitly if missing:
 
-## Learn More
+```zsh
+npm install react-canvas-confetti scternity-ui
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Run (development)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```zsh
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Open http://localhost:3000 to view the game.
 
-## Deploy on Vercel
+## Build (production)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```zsh
+npm run build
+npm run start
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project structure (important files)
+
+- `app/page.tsx` — main page wiring `Header`, `GameBoard`, and `Footer` together
+- `layout/header.tsx` — top header with player avatars & scores
+- `layout/game.tsx` — board rendering and allocation visuals
+- `layout/footer.tsx` — color palette and selection controls
+- `components/confetti.tsx` — react-canvas-confetti wrapper used at game end
+- `lib/*` — helper functions, constants, and board generator
+
+## Notes & Troubleshooting
+
+- Hydration mismatch: the board is generated client-side to avoid SSR/CSR differences. If you see React hydration warnings, ensure any random/Date-based values are only created on the client.
+
+- Fonts on GitHub Pages: If you host under `username.github.io/repo`, use repo-prefixed asset paths (or set `basePath` and `assetPrefix` in `next.config.js`) so fonts and static assets resolve correctly. See `README` notes in this repo for details.
+
+- Confetti not showing: verify `react-canvas-confetti` is installed and the `Confetti` component receives `fire={true}` when the game ends. The canvas is positioned with a high z-index so it appears above the modal.
+
+## Contributing
+
+Open an issue or submit a PR. Keep changes focused and add tests when adding core logic.
+
+## License
+
+This project is provided as-is. Use and modify freely.
