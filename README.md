@@ -1,5 +1,7 @@
 # Filler
 
+![logo]("https://github.com/swiftcynic/filler/blob/main/public/filler.svg")
+
 A small competitive color-capture game built with Next.js and Tailwind CSS.
 
 Players: Red Team vs Blue Team. Each player starts with one allocated block (Red = bottom-left, Blue = top-right). On your turn you pick a color from the palette — all orthogonally adjacent cells of that color next to any of your allocated cells are captured (contiguous regions included). Players alternate until the whole board is owned. Highest cell count wins.
