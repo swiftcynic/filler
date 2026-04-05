@@ -1,6 +1,6 @@
 # Filler
 
-![logo]("https://github.com/swiftcynic/filler/blob/main/public/filler.svg")
+![logo](./public/filler.svg)
 
 A small competitive color-capture game built with Next.js and Tailwind CSS.
 
