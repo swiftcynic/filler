@@ -1,12 +1,12 @@
 'use client'
 
 import { useCallback, useState } from 'react'
-import { CircleHelp, Pause, Play, RotateCcw, House } from 'lucide-react'
+import { CircleHelp, House, Pause, Play, RotateCcw } from 'lucide-react'
 
 import GameBoard from '@/layout/board'
 import PlayerPanel from '@/layout/player-panel'
 import Guide from '@/layout/guide'
-import { Card, ChunkyButton, Overlay } from '@/layout/ui'
+import { Badge, Button, Dialog, IconButton } from '@/layout/ui'
 import Confetti from '@/components/confetti'
 
 import { applyMove, createBoard, isGameOver, winnerOf, type BoardProps, type Cell } from '@/lib/board'
@@ -26,6 +26,8 @@ export default function Home() {
     setLastCaptured([])
     setPhase('playing')
   }, [])
+  const toMenu = () => { setPhase('menu'); setBoard(null) }
+  const closeGuide = useCallback(() => setShowGuide(false), [])
 
   const pick = (key: string) => {
     if (!board || phase !== 'playing') return
@@ -35,61 +37,50 @@ export default function Home() {
     if (isGameOver(next)) setPhase('over')
   }
 
-  const closeGuide = useCallback(() => setShowGuide(false), [])
-
   return (
-    <main className="fixed inset-0 overflow-hidden bg-[var(--color-ink)] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
-      {board ? (
-        <div className="grid h-full w-full grid-rows-[auto_minmax(0,1fr)_auto] wide:grid-cols-[auto_minmax(0,1fr)_auto] wide:grid-rows-1">
-          <div className="order-1 wide:order-3 wide:h-full">
+    <main className="fixed inset-0 overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+      {board && (
+        <div className="grid h-full w-full grid-rows-[auto_minmax(0,1fr)_auto] gap-sm p-sm tablet:gap-xl tablet:p-xl
+          wide:grid-cols-[minmax(176px,22vw)_minmax(0,1fr)_minmax(176px,22vw)] wide:grid-rows-1 desktop:wide:grid-cols-[320px_minmax(0,1fr)_320px]">
+          <div className="order-1 wide:order-3 wide:self-center">
             <PlayerPanel player="blue" board={board} locked={phase !== 'playing'} onPick={pick} facing />
           </div>
 
-          <div className="order-2 flex min-h-0 flex-col items-center gap-[clamp(6px,1.4vmin,14px)] px-[clamp(10px,2.4vmin,28px)] py-[clamp(10px,2vmin,24px)]">
+          <div className="order-2 flex min-h-0 flex-col items-center gap-sm tablet:gap-md">
             <div className="min-h-0 w-full flex-1">
               <GameBoard board={board} lastCaptured={lastCaptured} />
             </div>
-            <div className="flex shrink-0 gap-3">
-              <ChunkyButton size="icon" face="#2f3650" shade="#1a1f30" aria-label="Pause" onClick={() => setPhase('paused')} disabled={phase !== 'playing'}>
-                <Pause className="size-[45%]" fill="currentColor" strokeWidth={0} />
-              </ChunkyButton>
-              <ChunkyButton size="icon" face="#2f3650" shade="#1a1f30" aria-label="How to play" onClick={() => setShowGuide(true)}>
-                <CircleHelp className="size-[50%]" strokeWidth={2.75} />
-              </ChunkyButton>
+            <div className="flex shrink-0 gap-sm">
+              <IconButton label="Pause" onClick={() => setPhase('paused')} disabled={phase !== 'playing'}>
+                <Pause className="size-lg" fill="currentColor" strokeWidth={0} />
+              </IconButton>
+              <IconButton label="How to play" onClick={() => setShowGuide(true)}>
+                <CircleHelp className="size-lg" strokeWidth={2.25} />
+              </IconButton>
             </div>
           </div>
 
-          <div className="order-3 wide:order-1 wide:h-full">
+          <div className="order-3 wide:order-1 wide:self-center">
             <PlayerPanel player="red" board={board} locked={phase !== 'playing'} onPick={pick} />
           </div>
         </div>
-      ) : null}
+      )}
 
       {phase === 'menu' && <MainMenu onPlay={newGame} onHelp={() => setShowGuide(true)} />}
 
       {phase === 'paused' && (
-        <Overlay label="Paused" onBackdrop={() => setPhase('playing')}>
-          <Card>
-            <h2 className="mb-6 text-[clamp(30px,5vmin,44px)] font-black">Paused</h2>
-            <div className="flex flex-col gap-4">
-              <ChunkyButton size="lg" face="#22c55e" shade="#15803d" onClick={() => setPhase('playing')}>
-                <span className="inline-flex items-center gap-3"><Play fill="currentColor" strokeWidth={0} />Resume</span>
-              </ChunkyButton>
-              <ChunkyButton face="#fde047" shade="#ca8a04" className="text-black" onClick={newGame}>
-                <span className="inline-flex items-center gap-2"><RotateCcw strokeWidth={3} />Restart</span>
-              </ChunkyButton>
-              <ChunkyButton face="#2f3650" shade="#11141f" onClick={() => setShowGuide(true)}>How to play</ChunkyButton>
-              <ChunkyButton face="#2f3650" shade="#11141f" onClick={() => { setPhase('menu'); setBoard(null) }}>
-                <span className="inline-flex items-center gap-2"><House strokeWidth={3} />Menu</span>
-              </ChunkyButton>
-            </div>
-          </Card>
-        </Overlay>
+        <Dialog label="Paused" onDismiss={() => setPhase('playing')} className="flex flex-col gap-xl text-center short:gap-md">
+          <h2 className="font-display text-heading-lg uppercase short:text-heading-sm">Paused</h2>
+          <div className="flex flex-col gap-sm">
+            <Button variant="primary" className="w-full" icon={<Play className="size-lg" fill="currentColor" strokeWidth={0} />} onClick={() => setPhase('playing')}>Resume</Button>
+            <Button variant="ghost-canvas" className="w-full" icon={<RotateCcw className="size-lg" />} onClick={newGame}>Restart</Button>
+            <Button variant="ghost-canvas" className="w-full" icon={<CircleHelp className="size-lg" />} onClick={() => setShowGuide(true)}>How to play</Button>
+            <Button variant="ghost-canvas" className="w-full" icon={<House className="size-lg" />} onClick={toMenu}>Main menu</Button>
+          </div>
+        </Dialog>
       )}
 
-      {phase === 'over' && board && (
-        <GameOver board={board} onRematch={newGame} onMenu={() => { setPhase('menu'); setBoard(null) }} />
-      )}
+      {phase === 'over' && board && <GameOver board={board} onRematch={newGame} onMenu={toMenu} />}
 
       {showGuide && <Guide onClose={closeGuide} />}
     </main>
@@ -98,21 +89,17 @@ export default function Home() {
 
 function MainMenu({ onPlay, onHelp }: { onPlay: () => void; onHelp: () => void }) {
   return (
-    <div className="absolute inset-0 grid place-items-center overflow-hidden p-6">
-      {/* two team halves, like a table between two players */}
-      <div className="absolute inset-0 grid grid-rows-2 wide:grid-cols-2 wide:grid-rows-1">
-        <div className="wide:order-2" style={{ background: `linear-gradient(180deg, ${PLAYERS.blue.deep}, var(--color-ink))` }} />
-        <div className="wide:order-1" style={{ background: `linear-gradient(0deg, ${PLAYERS.red.deep}, var(--color-ink))` }} />
-      </div>
-      <div className="relative flex flex-col items-center gap-[clamp(20px,5vmin,48px)] animate-rise">
+    <div className="absolute inset-0 grid place-items-center overflow-y-auto p-xl">
+      <div className="flex w-full max-w-menu flex-col items-center gap-xxl text-center animate-rise tablet:gap-section short:gap-md">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="./filler.svg" alt="Filler" className="w-[min(78vw,560px)] drop-shadow-[0_8px_0_rgba(0,0,0,0.35)]" />
-        <p className="-mt-2 text-[clamp(14px,2.4vmin,20px)] font-extrabold tracking-[0.25em] text-white/60 uppercase">2 players · 1 screen</p>
-        <div className="flex w-[min(340px,80vw)] flex-col gap-4">
-          <ChunkyButton size="lg" face="#22c55e" shade="#15803d" onClick={onPlay}>
-            <span className="inline-flex items-center gap-3"><Play fill="currentColor" strokeWidth={0} />Play</span>
-          </ChunkyButton>
-          <ChunkyButton face="#2f3650" shade="#11141f" onClick={onHelp}>How to play</ChunkyButton>
+        <img src="./filler.svg" alt="Filler" className="w-full max-w-logo short:max-w-logo-short" />
+        <div className="flex flex-col items-center gap-sm">
+          <h1 className="font-display text-heading-lg uppercase tablet:text-display-md">Fill the board</h1>
+          <p className="text-body-lg text-ink/70 short:text-body">Two players, one screen. Take more squares than your friend.</p>
+        </div>
+        <div className="flex w-full max-w-actions flex-col gap-sm">
+          <Button variant="green" className="w-full" icon={<Play className="size-lg" fill="currentColor" strokeWidth={0} />} onClick={onPlay}>Play</Button>
+          <Button variant="ghost" className="w-full" icon={<CircleHelp className="size-lg" />} onClick={onHelp}>How to play</Button>
         </div>
       </div>
     </div>
@@ -121,39 +108,34 @@ function MainMenu({ onPlay, onHelp }: { onPlay: () => void; onHelp: () => void }
 
 function GameOver({ board, onRematch, onMenu }: { board: BoardProps; onRematch: () => void; onMenu: () => void }) {
   const winner = winnerOf(board)
-
   return (
-    <div role="dialog" aria-modal="true" aria-label="Game over" className="fixed inset-0 z-[60] grid grid-rows-[1fr_auto_1fr] backdrop-blur-[2px] wide:grid-cols-[1fr_auto_1fr] wide:grid-rows-1">
-      <div className="grid wide:order-3"><ResultHalf board={board} winner={winner} player="blue" facing /></div>
-      <div className="order-2 flex items-center justify-center gap-4 bg-black/80 p-4 wide:flex-col">
-        <ChunkyButton size="lg" face="#22c55e" shade="#15803d" onClick={onRematch}>
-          <span className="inline-flex items-center gap-3"><RotateCcw strokeWidth={3} />Rematch</span>
-        </ChunkyButton>
-        <ChunkyButton size="icon" face="#2f3650" shade="#11141f" aria-label="Menu" onClick={onMenu}>
-          <House strokeWidth={3} />
-        </ChunkyButton>
+    <div role="dialog" aria-modal="true" aria-label="Game over"
+      className="fixed inset-0 z-40 grid grid-rows-[1fr_auto_1fr] gap-sm bg-canvas/85 p-sm backdrop-blur-sm tablet:gap-xl tablet:p-xl
+        wide:grid-cols-[1fr_auto_1fr] wide:grid-rows-1">
+      <div className="grid wide:order-3"><ResultCard board={board} winner={winner} player="blue" facing /></div>
+      <div className="order-2 flex items-center justify-center gap-sm wide:flex-col">
+        <Button variant="green" icon={<RotateCcw className="size-lg" />} onClick={onRematch}>Rematch</Button>
+        <IconButton label="Main menu" onClick={onMenu}><House className="size-lg" /></IconButton>
       </div>
-      <div className="order-3 grid wide:order-1"><ResultHalf board={board} winner={winner} player="red" /></div>
+      <div className="order-3 grid wide:order-1"><ResultCard board={board} winner={winner} player="red" /></div>
       {winner !== 'tie' && <Confetti />}
     </div>
   )
 }
 
-function ResultHalf({ board, winner, player, facing }: { board: BoardProps; winner: Player | 'tie'; player: Player; facing?: boolean }) {
+function ResultCard({ board, winner, player, facing }: { board: BoardProps; winner: Player | 'tie'; player: Player; facing?: boolean }) {
   const meta = PLAYERS[player]
   const score = (player === 'red' ? board.redAllocs : board.blueAllocs).length
   const won = winner === player
-  const text = winner === 'tie' ? 'Draw!' : won ? 'You win!' : 'You lose'
+  const title = winner === 'tie' ? 'Draw' : won ? 'You win' : 'You lose'
   return (
-    <div
-      className={`grid place-items-center ${facing ? 'facing:rotate-180' : ''}`}
-      style={{ background: won ? meta.deep : winner === 'tie' ? `color-mix(in oklab, ${meta.deep} 60%, black)` : 'rgb(10 12 20 / 0.88)' }}
-    >
-      <div className="flex flex-col items-center animate-rise">
-        <span className="text-[clamp(14px,2.4vmin,22px)] font-black tracking-[0.2em] uppercase" style={{ color: meta.soft }}>{meta.name}</span>
-        <span className={`text-[clamp(40px,9vmin,96px)] leading-none font-black ${won ? '' : 'text-white/70'}`}>{text}</span>
-        <span className="mt-1 text-[clamp(18px,3vmin,28px)] font-extrabold text-white/60 tabular-nums">{score} squares</span>
-      </div>
+    <div className={`flex flex-col items-center justify-center gap-sm rounded-lg p-xl text-center animate-rise tablet:rounded-xl tablet:p-xxl
+      ${won ? meta.bg : 'bg-surface-indigo'} ${facing ? 'facing:rotate-180' : ''}`}>
+      <Badge className="bg-ink-dark/25 font-display uppercase">
+        <span className={`size-xs rounded-full ${won ? 'bg-ink' : meta.bg}`} />{meta.name}
+      </Badge>
+      <p className={`font-display text-heading-lg uppercase tablet:text-display-lg ${won || winner === 'tie' ? '' : 'text-ink/60'}`}>{title}</p>
+      <p className="text-body-lg text-ink/80 tabular-nums">{score} squares</p>
     </div>
   )
 }

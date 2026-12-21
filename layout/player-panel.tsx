@@ -3,59 +3,50 @@
 import { Lock } from 'lucide-react'
 import type { BoardProps } from '@/lib/board'
 import { COLORS, PLAYERS, type Player } from '@/lib/constants'
+import { Badge } from './ui'
 
 type Props = {
   player: Player
   board: BoardProps
   locked: boolean
   onPick: (key: string) => void
-  /** Turn the panel to face a player sitting across the table (portrait touch only). */
+  /** Turn to face a player across the table (portrait touch only). */
   facing?: boolean
 }
 
+/**
+ * Card: radius lg / padding md on phones, radius xl / padding xl from tablet.
+ * Filled with the player's colour on their turn, surface-indigo otherwise.
+ */
 export default function PlayerPanel({ player, board, locked, onPick, facing = false }: Props) {
   const meta = PLAYERS[player]
   const myTurn = board.activePlayer === player && !locked
   const score = (player === 'red' ? board.redAllocs : board.blueAllocs).length
   const mine = player === 'red' ? board.redActiveColor : board.blueActiveColor
   const theirs = player === 'red' ? board.blueActiveColor : board.redActiveColor
-  const total = board.grid.length * board.grid[0].length
 
   return (
     <section
       aria-label={`${meta.name} player`}
-      className={`relative flex flex-col items-center justify-center gap-[clamp(8px,2vmin,20px)] px-4 pt-[clamp(12px,2.6vmin,28px)] pb-[calc(clamp(12px,2.6vmin,28px)+6px)]
-        wide:h-full wide:w-[clamp(200px,24vw,320px)] wide:px-5
+      className={`flex h-full flex-col justify-center gap-sm rounded-lg p-md transition-colors duration-300
+        tablet:gap-md tablet:rounded-xl tablet:p-xl
+        ${myTurn ? meta.bg : 'bg-surface-indigo'}
         ${facing ? 'facing:rotate-180' : ''}`}
-      style={{
-        background: myTurn ? meta.deep : `color-mix(in oklab, ${meta.deep} 40%, var(--color-ink))`,
-        transition: 'background 300ms',
-      }}
     >
-      {/* name · score · turn */}
-      <div className="flex w-full max-w-md items-center justify-between gap-3 wide:flex-col wide:gap-1">
-        <div className="flex items-center gap-2">
-          <span className="block size-3 rounded-full" style={{ background: meta.hex, boxShadow: `0 0 12px ${meta.hex}` }} />
-          <span className="text-[clamp(16px,2.6vmin,24px)] font-black uppercase tracking-wider" style={{ color: meta.soft }}>
-            {meta.name}
-          </span>
-        </div>
-        <div className="flex items-baseline gap-1 tabular-nums">
-          <span className="text-[clamp(34px,7vmin,72px)] leading-none font-black">{score}</span>
-          <span className="text-[clamp(13px,2vmin,18px)] font-extrabold text-white/40">/{total}</span>
-        </div>
-        <span
-          className={`rounded-full px-3 py-1 text-[clamp(11px,1.7vmin,15px)] font-black uppercase tracking-wider transition-all duration-300 ${myTurn ? 'opacity-100' : 'opacity-40'}`}
-          style={{ background: myTurn ? meta.hex : 'rgb(255 255 255 / 0.08)' }}
-        >
-          {myTurn ? 'Your turn' : 'Wait'}
+      <div className="mx-auto flex w-full max-w-palette items-center justify-between gap-sm wide:flex-col wide:items-start wide:gap-xs">
+        <Badge className="bg-ink-dark/25 font-display uppercase">
+          <span className={`size-xs rounded-full ${myTurn ? 'bg-ink' : meta.bg}`} />
+          {meta.name}
+        </Badge>
+        <span className="font-display text-heading-lg tabular-nums tablet:text-display-lg" aria-label={`${score} squares`}>
+          {score}
         </span>
+        <Badge className={myTurn ? 'bg-ink text-ink-dark' : 'bg-ink/10 text-ink/60'}>
+          {myTurn ? 'Your turn' : 'Waiting'}
+        </Badge>
       </div>
 
-      {/* palette */}
-      <div
-        className={`grid w-full max-w-md grid-cols-6 gap-[clamp(8px,1.6vmin,14px)] wide:max-w-none wide:grid-cols-3 transition-opacity duration-300 ${myTurn ? 'opacity-100' : 'opacity-35'}`}
-      >
+      <div className={`mx-auto grid w-full max-w-palette grid-cols-6 gap-xs wide:grid-cols-3 tablet:gap-sm transition-opacity duration-300 ${myTurn ? '' : 'opacity-40'}`}>
         {COLORS.map(c => {
           const blocked = c.key === mine || c.key === theirs
           return (
@@ -65,16 +56,11 @@ export default function PlayerPanel({ player, board, locked, onPick, facing = fa
               aria-label={`Pick ${c.label}${blocked ? ' (unavailable)' : ''}`}
               disabled={!myTurn || blocked}
               onClick={() => onPick(c.key)}
-              className={`chunky relative aspect-square w-full rounded-[28%] outline-none focus-visible:ring-4 focus-visible:ring-white/70 disabled:cursor-not-allowed
-                ${myTurn && !blocked ? 'cursor-pointer hover:brightness-110' : ''}
-                ${blocked ? 'scale-[0.82] !shadow-none' : ''}`}
-              style={{
-                backgroundColor: c.hex,
-                ['--shade' as string]: c.shade,
-                opacity: blocked ? 0.28 : 1,
-              }}
+              className="relative grid aspect-square w-full place-items-center rounded-sm outline-none transition-[transform,opacity] duration-150
+                enabled:hover:brightness-110 active:scale-[0.94] focus-visible:ring-2 focus-visible:ring-ink disabled:active:scale-100"
+              style={{ backgroundColor: c.hex, opacity: blocked ? 0.3 : 1 }}
             >
-              {blocked && <Lock className="absolute inset-0 m-auto size-[38%] text-black/70" strokeWidth={3} />}
+              {blocked && <Lock aria-hidden className="size-1/3 text-ink-dark" strokeWidth={2.5} />}
             </button>
           )
         })}
