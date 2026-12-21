@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from 'next'
-import { Nunito } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
 
-const nunito = Nunito({
-  subsets: ['latin'],
-  weight: ['700', '800', '900'],
+// Self-hosted so the build never has to reach Google Fonts (Nunito, SIL OFL 1.1).
+const nunito = localFont({
+  src: '../public/fonts/Nunito-Variable.woff2',
+  weight: '200 1000',
   variable: '--font-nunito',
+  display: 'swap',
 })
 
 export const metadata: Metadata = {
