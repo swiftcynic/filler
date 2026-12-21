@@ -13,14 +13,13 @@
   --color-surface-indigo: #1e2353;  /* raised cards, ghost buttons */
   --color-surface-onyx: #23272a;
   --color-surface-black: #000000;
-  --color-primary: #5865f2;         /* Blurple: main actions, Blue player */
+  --color-primary: #5865f2;         /* Blurple: main actions, whose-turn highlight */
   --color-green: #35ed7e;           /* highest-intent action only (Play / Rematch) */
   --color-magenta: #ec48bd;         /* badges, step numbers, gradient */
   --color-hyperlink: #00b0f4;      /* spec name `link`; renamed so it can't clash with the `link` text size */
   --color-ink: #ffffff;             /* text on dark */
   --color-ink-dark: #000000;        /* text on light / green */
   --color-muted: #333333;
-  --color-red: #ed4245;             /* Red player */
 
   /* Spacing — 8px base */
   --spacing-xxs: 4px;
@@ -32,6 +31,7 @@
   --spacing-xxl: 32px;
   --spacing-section: 40px;
   --spacing-touch: 44px;            /* minimum tap target */
+  --spacing-avatar-lg: 72px;        /* result-screen avatar */
 
   /* Content widths */
   --container-palette: 448px;       /* 6 swatches of ~64px + gaps */

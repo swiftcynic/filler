@@ -6,8 +6,9 @@ import { CircleHelp, House, Pause, Play, RotateCcw } from 'lucide-react'
 import GameBoard from '@/layout/board'
 import PlayerPanel from '@/layout/player-panel'
 import Guide from '@/layout/guide'
-import { Badge, Button, Dialog, IconButton } from '@/layout/ui'
+import { Button, Dialog, IconButton } from '@/layout/ui'
 import Confetti from '@/components/confetti'
+import Avatar from '@/components/avatar'
 
 import { applyMove, createBoard, isGameOver, winnerOf, type BoardProps, type Cell } from '@/lib/board'
 import { PLAYERS, type Player } from '@/lib/constants'
@@ -43,7 +44,7 @@ export default function Home() {
         <div className="grid h-full w-full grid-rows-[auto_minmax(0,1fr)_auto] gap-sm p-sm tablet:gap-xl tablet:p-xl
           wide:grid-cols-[minmax(176px,22vw)_minmax(0,1fr)_minmax(176px,22vw)] wide:grid-rows-1 desktop:wide:grid-cols-[320px_minmax(0,1fr)_320px]">
           <div className="order-1 wide:order-3 wide:self-center">
-            <PlayerPanel player="blue" board={board} locked={phase !== 'playing'} onPick={pick} facing />
+            <PlayerPanel player="p2" board={board} locked={phase !== 'playing'} onPick={pick} facing />
           </div>
 
           <div className="order-2 flex min-h-0 flex-col items-center gap-sm tablet:gap-md">
@@ -61,7 +62,7 @@ export default function Home() {
           </div>
 
           <div className="order-3 wide:order-1 wide:self-center">
-            <PlayerPanel player="red" board={board} locked={phase !== 'playing'} onPick={pick} />
+            <PlayerPanel player="p1" board={board} locked={phase !== 'playing'} onPick={pick} />
           </div>
         </div>
       )}
@@ -112,12 +113,12 @@ function GameOver({ board, onRematch, onMenu }: { board: BoardProps; onRematch: 
     <div role="dialog" aria-modal="true" aria-label="Game over"
       className="fixed inset-0 z-40 grid grid-rows-[1fr_auto_1fr] gap-sm bg-canvas/85 p-sm backdrop-blur-sm tablet:gap-xl tablet:p-xl
         wide:grid-cols-[1fr_auto_1fr] wide:grid-rows-1">
-      <div className="grid wide:order-3"><ResultCard board={board} winner={winner} player="blue" facing /></div>
+      <div className="grid wide:order-3"><ResultCard board={board} winner={winner} player="p2" facing /></div>
       <div className="order-2 flex items-center justify-center gap-sm wide:flex-col">
         <Button variant="green" icon={<RotateCcw className="size-lg" />} onClick={onRematch}>Rematch</Button>
         <IconButton label="Main menu" onClick={onMenu}><House className="size-lg" /></IconButton>
       </div>
-      <div className="order-3 grid wide:order-1"><ResultCard board={board} winner={winner} player="red" /></div>
+      <div className="order-3 grid wide:order-1"><ResultCard board={board} winner={winner} player="p1" /></div>
       {winner !== 'tie' && <Confetti />}
     </div>
   )
@@ -125,15 +126,14 @@ function GameOver({ board, onRematch, onMenu }: { board: BoardProps; onRematch: 
 
 function ResultCard({ board, winner, player, facing }: { board: BoardProps; winner: Player | 'tie'; player: Player; facing?: boolean }) {
   const meta = PLAYERS[player]
-  const score = (player === 'red' ? board.redAllocs : board.blueAllocs).length
+  const score = (player === 'p1' ? board.p1Cells : board.p2Cells).length
   const won = winner === player
   const title = winner === 'tie' ? 'Draw' : won ? 'You win' : 'You lose'
   return (
     <div className={`flex flex-col items-center justify-center gap-sm rounded-lg p-xl text-center animate-rise tablet:rounded-xl tablet:p-xxl
-      ${won ? meta.bg : 'bg-surface-indigo'} ${facing ? 'facing:rotate-180' : ''}`}>
-      <Badge className="bg-ink-dark/25 font-display uppercase">
-        <span className={`size-xs rounded-full ${won ? 'bg-ink' : meta.bg}`} />{meta.name}
-      </Badge>
+      ${won ? 'bg-primary' : 'bg-surface-indigo'} ${facing ? 'facing:rotate-180' : ''}`}>
+      <Avatar player={player} className="size-avatar-lg" />
+      <span className="font-display text-link uppercase">{meta.name}</span>
       <p className={`font-display text-heading-lg uppercase tablet:text-display-lg ${won || winner === 'tie' ? '' : 'text-ink/60'}`}>{title}</p>
       <p className="text-body-lg text-ink/80 tabular-nums">{score} squares</p>
     </div>

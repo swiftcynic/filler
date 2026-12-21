@@ -6,7 +6,7 @@ import { Dialog, IconButton } from './ui'
 
 const STEPS = [
   { title: 'Goal', text: 'Own more squares than your opponent when the board is full.' },
-  { title: 'Start', text: 'Red starts bottom-left, Blue starts top-right, one square each.' },
+  { title: 'Start', text: 'Player 1 starts bottom-left, Player 2 starts top-right, one square each.' },
   { title: 'Your turn', text: 'Tap a colour on your side. Your area turns that colour and takes every touching square of it.' },
   { title: 'Locked colours', text: 'You can’t pick your own colour or your opponent’s. They show a lock.' },
   { title: 'Win', text: 'When every square is taken, the bigger area wins.' },

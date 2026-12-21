@@ -15,10 +15,9 @@ export const COLOR_BY_KEY: Record<string, Color> = Object.fromEntries(COLORS.map
 export const BOARD_WIDTH = 8
 export const BOARD_HEIGHT = 7
 
-export type Player = 'red' | 'blue'
+export type Player = 'p1' | 'p2'
 
-/** `fill` is a token class so player colour stays on-system. */
-export const PLAYERS: Record<Player, { name: string; bg: string; text: string }> = {
-  red: { name: 'Red', bg: 'bg-red', text: 'text-red' },
-  blue: { name: 'Blue', bg: 'bg-primary', text: 'text-primary' },
+export const PLAYERS: Record<Player, { name: string }> = {
+  p1: { name: 'Player 1' },
+  p2: { name: 'Player 2' },
 }
