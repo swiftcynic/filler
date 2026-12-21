@@ -6,22 +6,22 @@ export type Cell = { r: number; c: number }
 
 export type BoardProps = {
   activePlayer: Player
-  redActiveColor: string | null
-  blueActiveColor: string | null
-  redAllocs: Cell[]
-  blueAllocs: Cell[]
+  p1Color: string | null
+  p2Color: string | null
+  p1Cells: Cell[]
+  p2Cells: Cell[]
   grid: string[][]
 }
 
-/** Build a fresh, random board. Red starts bottom-left, Blue starts top-right. */
+/** Build a fresh, random board. Player 1 starts bottom-left, Player 2 starts top-right. */
 export function createBoard(width = BOARD_WIDTH, height = BOARD_HEIGHT): BoardProps {
   const grid = generateBoard(width, height, COLORS)
   return {
-    activePlayer: 'red',
-    redActiveColor: grid[height - 1][0],
-    blueActiveColor: grid[0][width - 1],
-    redAllocs: [{ r: height - 1, c: 0 }],
-    blueAllocs: [{ r: 0, c: width - 1 }],
+    activePlayer: 'p1',
+    p1Color: grid[height - 1][0],
+    p2Color: grid[0][width - 1],
+    p1Cells: [{ r: height - 1, c: 0 }],
+    p2Cells: [{ r: 0, c: width - 1 }],
     grid,
   }
 }
@@ -37,8 +37,8 @@ export function applyMove(prev: BoardProps, key: string): { board: BoardProps; c
   const height = grid.length
   const width = grid[0].length
   const player = prev.activePlayer
-  const mine = [...(player === 'red' ? prev.redAllocs : prev.blueAllocs)]
-  const theirs = player === 'red' ? prev.blueAllocs : prev.redAllocs
+  const mine = [...(player === 'p1' ? prev.p1Cells : prev.p2Cells)]
+  const theirs = player === 'p1' ? prev.p2Cells : prev.p1Cells
 
   const owned = new Set<string>()
   for (const a of mine) owned.add(`${a.r},${a.c}`)
@@ -68,22 +68,22 @@ export function applyMove(prev: BoardProps, key: string): { board: BoardProps; c
     captured,
     board: {
       grid,
-      activePlayer: player === 'red' ? 'blue' : 'red',
-      redActiveColor: player === 'red' ? key : prev.redActiveColor,
-      blueActiveColor: player === 'blue' ? key : prev.blueActiveColor,
-      redAllocs: player === 'red' ? mine : prev.redAllocs,
-      blueAllocs: player === 'blue' ? mine : prev.blueAllocs,
+      activePlayer: player === 'p1' ? 'p2' : 'p1',
+      p1Color: player === 'p1' ? key : prev.p1Color,
+      p2Color: player === 'p2' ? key : prev.p2Color,
+      p1Cells: player === 'p1' ? mine : prev.p1Cells,
+      p2Cells: player === 'p2' ? mine : prev.p2Cells,
     },
   }
 }
 
 export function isGameOver(board: BoardProps) {
   const total = board.grid.length * board.grid[0].length
-  return board.redAllocs.length + board.blueAllocs.length >= total
+  return board.p1Cells.length + board.p2Cells.length >= total
 }
 
 export function winnerOf(board: BoardProps): Player | 'tie' {
-  const r = board.redAllocs.length
-  const b = board.blueAllocs.length
-  return r > b ? 'red' : b > r ? 'blue' : 'tie'
+  const r = board.p1Cells.length
+  const b = board.p2Cells.length
+  return r > b ? 'p1' : b > r ? 'p2' : 'tie'
 }
