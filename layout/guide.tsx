@@ -1,88 +1,59 @@
 'use client'
 
-import { InfoIcon } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
+import { X } from 'lucide-react'
+import { COLORS, PLAYERS } from '@/lib/constants'
+import { Overlay } from './ui'
 
-export default function Guide() {
-  const [open, setOpen] = useState(false)
-  const closeRef = useRef<HTMLButtonElement | null>(null)
-  const triggerRef = useRef<HTMLButtonElement | null>(null)
+const STEPS = [
+  { title: 'Goal', text: 'Own more squares than your opponent when the board is full.' },
+  { title: 'Start', text: 'Red starts bottom-left, Blue starts top-right. Each of you owns one square.' },
+  { title: 'Your turn', text: 'Tap a colour on your side. Your whole area turns that colour and swallows every touching square of it.' },
+  { title: 'Locked colours', text: 'You can’t pick your own current colour or your opponent’s. They show a lock.' },
+  { title: 'Winning', text: 'When every square is taken, the bigger area wins.' },
+]
+
+export default function Guide({ onClose }: { onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') setOpen(false)
-    }
-    if (open) {
-      document.addEventListener('keydown', onKey)
-      // focus the close button when opened
-      setTimeout(() => closeRef.current?.focus(), 0)
-    }
+    closeRef.current?.focus()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [open])
+  }, [onClose])
 
   return (
-    <>
-      {/* help button bottom-left */}
-      <button
-        ref={triggerRef}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        onClick={() => setOpen(true)}
-        className={`fixed left-4 bottom-4 z-50 w-auto h-auto rounded-md bg-black text-white flex items-center justify-center hover:scale-105 active:scale-95 transition-transform`}
-        title="How to play"
+    <Overlay label="How to play" onBackdrop={onClose}>
+      <div
+        className="relative flex max-h-[86dvh] w-[min(520px,92vw)] flex-col overflow-hidden rounded-3xl bg-[var(--color-ink-2)]"
+        style={{ boxShadow: '0 10px 0 var(--color-ink-3), 0 30px 60px -20px black' }}
       >
-        <InfoIcon className="w-12 h-12" />
-      </button>
-
-      {open && (
-        <div className="fixed inset-0 z-70 flex items-center justify-center overflow-scroll">
-          <div className="absolute inset-0 bg-black/60" onClick={() => setOpen(false)} />
-
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="guide-title"
-            className="relative z-70 w-[min(720px,92%)] bg-white/90 rounded-lg shadow-xl p-6 mx-4"
-          >
-            <div className="flex items-start justify-between gap-4">
-              <h2 id="guide-title" className="text-6xl">How to play</h2>
-              <button
-                ref={closeRef}
-                onClick={() => {
-                  setOpen(false)
-                  setTimeout(() => triggerRef.current?.focus(), 0)
-                }}
-                className="ml-auto text-4xl text-gray-600 hover:text-gray-800"
-                aria-label="Close guide"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="mt-4 text-xl text-gray-700 space-y-3">
-              <p className="text-4xl text-black">Objective</p>
-              <p>Capture as many cells as possible. The player with the most cells at the end wins.</p>
-
-              <p className="text-4xl text-black">Starting positions</p>
-              <p>Red starts at bottom-left. Blue starts at top-right. Both begin with 1 allocated block.</p>
-
-              <p className="text-4xl text-black">Turn</p>
-              <p>Each turn the active player selects a color from the palette (buttons at bottom). That color becomes the player's active color.</p>
-
-              <p className="text-4xl text-black">Collection rule</p>
-              <p>All cells of the selected color that are adjacent (orthogonally) to any of the active player's allocated cells are collected — contiguous regions are captured as well.</p>
-
-              <p className="text-4xl text-black">Restrictions</p>
-              <p>The two active colors (one per player) are disabled in the palette each round — you cannot pick a color currently active for either player.</p>
-
-              <p className="text-4xl text-black">End</p>
-              <p>When all cells are allocated the game ends and the player with the most cells wins.</p>
-
-              <p className="text-xl text-gray-500 mt-2">Tip: watch the board — newly collected cells update immediately. Use the Play Again button in the game over modal to restart.</p>
-            </div>
-          </div>
+        <div className="flex items-center justify-between px-6 pt-5 pb-3">
+          <h2 className="text-[clamp(24px,4vmin,34px)] font-black">How to play</h2>
+          <button ref={closeRef} onClick={onClose} aria-label="Close" className="chunky grid size-11 cursor-pointer place-items-center rounded-xl bg-white/10 outline-none focus-visible:ring-4 focus-visible:ring-white/70">
+            <X strokeWidth={3} />
+          </button>
         </div>
-      )}
-    </>
+        <ol className="space-y-3 overflow-y-auto px-6 pb-6">
+          {STEPS.map((s, i) => (
+            <li key={s.title} className="flex gap-4 rounded-2xl bg-white/5 p-4">
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl text-lg font-black text-black" style={{ background: COLORS[i % COLORS.length].hex }}>
+                {i + 1}
+              </span>
+              <div>
+                <p className="text-lg font-black">{s.title}</p>
+                <p className="text-[15px] leading-snug font-bold text-white/65">{s.text}</p>
+              </div>
+            </li>
+          ))}
+          <li className="flex items-center justify-center gap-3 pt-1 text-sm font-bold text-white/50">
+            <span className="size-3 rounded-full" style={{ background: PLAYERS.red.hex }} />
+            Lay the device flat between you. Each player uses their own side.
+            <span className="size-3 rounded-full" style={{ background: PLAYERS.blue.hex }} />
+          </li>
+        </ol>
+      </div>
+    </Overlay>
   )
 }

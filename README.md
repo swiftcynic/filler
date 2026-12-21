@@ -8,18 +8,12 @@ Players: Red Team vs Blue Team. Each player starts with one allocated block (Red
 
 ## Features
 
-- 8×7 board with deterministic random color generation
-- No adjacent cells of the same color at board generation
-- Two-player capture mechanics with allocation tracking
-- Visual, responsive UI using Tailwind CSS
-- Confetti celebration using `react-canvas-confetti` when the game ends
-- Accessible help modal explaining rules
-
-## Quick demo
-
-- Red starts and is allocated the bottom-left cell.
-- Blue starts and is allocated the top-right cell.
-- Choose a color from the bottom palette to capture matching adjacent cells.
+- 8×7 board, new random board every game, no two touching squares share a colour
+- Two-player, one-screen play in the style of tabletop party games: lay the device flat and each player uses their own side
+- Responsive layout: stacked (Blue on top, Red on the bottom) on tall screens, side by side on wide screens; the board always fits
+- On touch devices in portrait, Blue's controls turn 180° to face the player sitting opposite
+- Menu, pause (resume, restart, how to play) and a split win/lose screen with confetti
+- Owned squares merge into one solid territory, and freshly captured squares pop in
 
 ## Install
 
@@ -38,12 +32,11 @@ npm install
 Ensure the following optional dependencies are installed if you use the features in this repo:
 
 - react-canvas-confetti (used for the celebration)
-- scternity-ui (used for the Vortex background in the demo)
 
 Install them explicitly if missing:
 
 ```zsh
-npm install react-canvas-confetti scternity-ui
+npm install react-canvas-confetti
 ```
 
 ## Run (development)
@@ -63,12 +56,13 @@ npm run start
 
 ## Project structure (important files)
 
-- `app/page.tsx` — main page wiring `Header`, `GameBoard`, and `Footer` together
-- `layout/header.tsx` — top header with player avatars & scores
-- `layout/game.tsx` — board rendering and allocation visuals
-- `layout/footer.tsx` — color palette and selection controls
-- `components/confetti.tsx` — react-canvas-confetti wrapper used at game end
-- `lib/*` — helper functions, constants, and board generator
+- `app/page.tsx` — game screen, menu, pause and game-over screens
+- `layout/board.tsx` — the board, sized to fit any space
+- `layout/player-panel.tsx` — each player's score, turn badge and colour palette
+- `layout/guide.tsx` — how-to-play sheet
+- `layout/ui.tsx` — shared chunky button, overlay and card
+- `lib/board.ts` — board creation and the pure `applyMove` game rule
+- `components/confetti.tsx` — win celebration
 
 ## Notes & Troubleshooting
 
