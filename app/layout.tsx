@@ -1,30 +1,31 @@
-import type { Metadata } from "next";
-import "./globals.css";
+import type { Metadata, Viewport } from 'next'
+import { Nunito } from 'next/font/google'
+import './globals.css'
 
-import localFont from 'next/font/local';
-
-const bolaroFont = localFont({
-  src: '../public/fonts/Bolaro-Regular.ttf', // Path to your local font file
-  variable: '--font-bolaro', // This defines the CSS variable
-});
+const nunito = Nunito({
+  subsets: ['latin'],
+  weight: ['700', '800', '900'],
+  variable: '--font-nunito',
+})
 
 export const metadata: Metadata = {
-  title: "Filler game",
-  description: "A simple multiplayer color game.",
-};
+  title: 'Filler',
+  description: 'A two-player colour capture game. Share one screen and fill the board.',
+}
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: 'cover',
+  themeColor: '#11141f',
+}
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${bolaroFont.variable} antialiased`}
-      >
-        {children}
-      </body>
+    <html lang="en" className={nunito.variable}>
+      <body className="antialiased">{children}</body>
     </html>
-  );
+  )
 }

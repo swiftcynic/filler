@@ -10,21 +10,20 @@ export function generateBoard(width: number, height: number, colors: Color[]) {
   for (let r = 0; r < height; r++) {
     for (let c = 0; c < width; c++) {
       const disallowed = new Set<string>()
-      // left neighbor
       if (c > 0) disallowed.add(board[r][c - 1])
-      // top neighbor
       if (r > 0) disallowed.add(board[r - 1][c])
-
       const allowed = colors.filter(col => !disallowed.has(col.key))
-      // fallback (shouldn't happen with 6 colors) — allow any
-      const choice = allowed.length > 0 ? pickRandom(allowed) : pickRandom(colors)
-      board[r][c] = choice.key
+      board[r][c] = (allowed.length > 0 ? pickRandom(allowed) : pickRandom(colors)).key
     }
   }
 
-  return board
-}
+  // The two starting corners must differ, otherwise both players would share
+  // an active colour and only four picks would remain.
+  if (board[height - 1][0] === board[0][width - 1]) {
+    const avoid = new Set([board[0][width - 2], board[1]?.[width - 1], board[height - 1][0]])
+    const options = colors.filter(col => !avoid.has(col.key))
+    if (options.length) board[0][width - 1] = pickRandom(options).key
+  }
 
-export function onColorSelect(color: string) {
-  console.log('Selected color:', color)
+  return board
 }
