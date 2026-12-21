@@ -10,7 +10,7 @@ import { Button, Dialog, IconButton } from '@/layout/ui'
 import Confetti from '@/components/confetti'
 import Avatar from '@/components/avatar'
 
-import { applyMove, createBoard, isGameOver, winnerOf, type BoardProps, type Cell } from '@/lib/board'
+import { applyMove, createBoard, isGameOver, winnerOf, type BoardProps } from '@/lib/board'
 import { PLAYERS, type Player } from '@/lib/constants'
 
 type Phase = 'menu' | 'playing' | 'paused' | 'over'
@@ -18,13 +18,11 @@ type Phase = 'menu' | 'playing' | 'paused' | 'over'
 export default function Home() {
   // The board is random, so it is only created on the client (when Play is pressed).
   const [board, setBoard] = useState<BoardProps | null>(null)
-  const [lastCaptured, setLastCaptured] = useState<Cell[]>([])
   const [phase, setPhase] = useState<Phase>('menu')
   const [showGuide, setShowGuide] = useState(false)
 
   const newGame = useCallback(() => {
     setBoard(createBoard())
-    setLastCaptured([])
     setPhase('playing')
   }, [])
   const toMenu = () => { setPhase('menu'); setBoard(null) }
@@ -32,9 +30,8 @@ export default function Home() {
 
   const pick = (key: string) => {
     if (!board || phase !== 'playing') return
-    const { board: next, captured } = applyMove(board, key)
+    const { board: next } = applyMove(board, key)
     setBoard(next)
-    setLastCaptured(captured)
     if (isGameOver(next)) setPhase('over')
   }
 
@@ -49,7 +46,7 @@ export default function Home() {
 
           <div className="order-2 flex min-h-0 flex-col items-center gap-sm tablet:gap-md">
             <div className="min-h-0 w-full flex-1">
-              <GameBoard board={board} lastCaptured={lastCaptured} />
+              <GameBoard board={board} />
             </div>
             <div className="flex shrink-0 gap-sm">
               <IconButton label="Pause" onClick={() => setPhase('paused')} disabled={phase !== 'playing'}>
