@@ -17,7 +17,8 @@ type Props = {
 
 /**
  * Card: radius lg / padding md on phones, radius xl / padding xl from tablet.
- * Blurple on that player's turn, surface-indigo otherwise.
+ * Translucent black on that player's turn so the colour tiles stand out;
+ * surface-indigo with faded tiles otherwise.
  */
 export default function PlayerPanel({ player, board, locked, onPick, facing = false }: Props) {
   const meta = PLAYERS[player]
@@ -31,7 +32,7 @@ export default function PlayerPanel({ player, board, locked, onPick, facing = fa
       aria-label={meta.name}
       className={`flex h-full flex-col justify-center gap-sm rounded-lg p-md transition-colors duration-300
         tablet:gap-md tablet:rounded-xl tablet:p-xl
-        ${myTurn ? 'bg-primary' : 'bg-surface-indigo'}
+        ${myTurn ? 'bg-ink-dark/50' : 'bg-surface-indigo'}
         ${facing ? 'facing:rotate-180' : ''}`}
     >
       <div className="mx-auto flex w-full max-w-palette items-center gap-sm wide:flex-col wide:items-start">

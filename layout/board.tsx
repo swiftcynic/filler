@@ -1,10 +1,10 @@
 'use client'
 
 import { useMemo } from 'react'
-import type { BoardProps, Cell } from '@/lib/board'
+import type { BoardProps } from '@/lib/board'
 import { COLOR_BY_KEY, type Player } from '@/lib/constants'
 
-type Props = { board: BoardProps; lastCaptured: Cell[] }
+type Props = { board: BoardProps }
 
 // Board geometry in SVG units. Ratios match the design tokens at a ~46px cell:
 // 4px gap (spacing.xxs) and 6px corners (radius.xs).
@@ -22,9 +22,8 @@ function rectPath(x: number, y: number, w: number, h: number, [tl, tr, br, bl]: 
  * Drawn as one SVG so a territory renders as a single solid shape at any size:
  * owned cells are bridged across the gap to same-owner neighbours (and across
  * the middle of full 2×2 blocks), and only outside corners stay rounded.
- * Bridges overlap their cells slightly, so no hairline seams appear between rows.
  */
-export default function GameBoard({ board, lastCaptured }: Props) {
+export default function GameBoard({ board }: Props) {
   const rows = board.grid.length
   const cols = board.grid[0].length
   const W = cols * STEP - G
@@ -36,34 +35,31 @@ export default function GameBoard({ board, lastCaptured }: Props) {
     board.p2Cells.forEach(a => m.set(`${a.r},${a.c}`, 'p2'))
     return m
   }, [board])
-  const fresh = useMemo(() => new Set(lastCaptured.map(a => `${a.r},${a.c}`)), [lastCaptured])
 
   const free: React.ReactNode[] = []
-  const territory: Record<Player, React.ReactNode[]> = { p1: [], p2: [] }
+  // Each territory is ONE path (all subpaths wound clockwise), so the renderer
+  // fills it as a single shape and no anti-aliasing seams appear inside it.
+  const territory: Record<Player, string[]> = { p1: [], p2: [] }
+  const rect = (x: number, y: number, w: number, h: number) => `M${x},${y}h${w}v${h}h${-w}Z`
 
   board.grid.forEach((row, r) =>
     row.forEach((key, c) => {
       const id = `${r},${c}`
       const who = owner.get(id)
-      const fill = COLOR_BY_KEY[key].hex
       const x = c * STEP
       const y = r * STEP
       if (!who) {
-        free.push(<path key={id} d={rectPath(x, y, S, S, [R, R, R, R])} fill={fill} />)
+        free.push(<path key={id} d={rectPath(x, y, S, S, [R, R, R, R])} fill={COLOR_BY_KEY[key].hex} />)
         return
       }
       const same = (dr: number, dc: number) => owner.get(`${r + dr},${c + dc}`) === who
       const up = same(-1, 0), down = same(1, 0), left = same(0, -1), right = same(0, 1)
       const corner = (a: boolean, b: boolean) => (a || b ? 0 : R)
-      const shapes = [
-        <path key="cell" d={rectPath(x, y, S, S, [corner(up, left), corner(up, right), corner(down, right), corner(down, left)])} />,
-      ]
-      if (right) shapes.push(<rect key="r" x={x + S - 1} y={y} width={G + 2} height={S} />)
-      if (down) shapes.push(<rect key="d" x={x} y={y + S - 1} width={S} height={G + 2} />)
-      if (right && down && same(1, 1)) shapes.push(<rect key="m" x={x + S - 1} y={y + S - 1} width={G + 2} height={G + 2} />)
-      territory[who].push(
-        <g key={id} className={fresh.has(id) ? 'animate-in fade-in duration-300' : ''}>{shapes}</g>
-      )
+      const d = territory[who]
+      d.push(rectPath(x, y, S, S, [corner(up, left), corner(up, right), corner(down, right), corner(down, left)]))
+      if (right) d.push(rect(x + S - 1, y, G + 2, S))
+      if (down) d.push(rect(x, y + S - 1, S, G + 2))
+      if (right && down && same(1, 1)) d.push(rect(x + S - 1, y + S - 1, G + 2, G + 2))
     })
   )
 
@@ -80,10 +76,8 @@ export default function GameBoard({ board, lastCaptured }: Props) {
           aria-label={`Board: Player 1 owns ${board.p1Cells.length}, Player 2 owns ${board.p2Cells.length} of ${rows * cols} squares`}>
           {free}
           {(['p1', 'p2'] as Player[]).map(p => (
-            <g key={p} fill={colorOf(p)}
-              className={`transition-[fill] duration-300 ${board.activePlayer === p ? 'animate-breathe' : ''}`}>
-              {territory[p]}
-            </g>
+            <path key={p} d={territory[p].join('')} fill={colorOf(p)}
+              className={`transition-[fill] duration-300 ${board.activePlayer === p ? 'animate-breathe' : ''}`} />
           ))}
         </svg>
       </div>
