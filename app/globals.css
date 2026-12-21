@@ -1,64 +1,141 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/*
- * `facing` = a touch device held in portrait. Like a two-player table game,
- * the phone lies flat between both players, so the top player's controls are
- * turned 180° to face them.
- */
-@custom-variant facing (@media (orientation: portrait) and (pointer: coarse));
-/* Side-by-side layout for any screen wider than it is tall. */
-@custom-variant wide (@media (min-aspect-ratio: 1/1));
+/* ------------------------------------------------------------------
+ * Design tokens — the only colours, spacing, radii, type sizes and
+ * shadows the UI may use. Tailwind's default scales are switched off
+ * so anything off-system fails to compile into a class.
+ * ------------------------------------------------------------------ */
+@theme {
+  /* Colours */
+  --color-*: initial;
+  --color-canvas: #0a0d3a;          /* page base */
+  --color-surface-indigo: #1e2353;  /* raised cards, ghost buttons */
+  --color-surface-onyx: #23272a;
+  --color-surface-black: #000000;
+  --color-primary: #5865f2;         /* Blurple: main actions, Blue player */
+  --color-green: #35ed7e;           /* highest-intent action only (Play / Rematch) */
+  --color-magenta: #ec48bd;         /* badges, step numbers, gradient */
+  --color-hyperlink: #00b0f4;      /* spec name `link`; renamed so it can't clash with the `link` text size */
+  --color-ink: #ffffff;             /* text on dark */
+  --color-ink-dark: #000000;        /* text on light / green */
+  --color-muted: #333333;
+  --color-red: #ed4245;             /* Red player */
 
-@theme inline {
-  --font-sans: var(--font-nunito), ui-rounded, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --color-ink: #11141f;
-  --color-ink-2: #1a1f30;
-  --color-ink-3: #262c42;
+  /* Spacing — 8px base */
+  --spacing-xxs: 4px;
+  --spacing-xs: 8px;
+  --spacing-sm: 12px;
+  --spacing-md: 16px;
+  --spacing-lg: 20px;
+  --spacing-xl: 24px;
+  --spacing-xxl: 32px;
+  --spacing-section: 40px;
+  --spacing-touch: 44px;            /* minimum tap target */
+
+  /* Content widths */
+  --container-palette: 448px;       /* 6 swatches of ~64px + gaps */
+  --container-dialog: 440px;
+  --container-menu: 560px;
+  --container-actions: 320px;
+  --container-logo: 480px;
+  --container-logo-short: 280px;
+
+  /* Radius */
+  --radius-*: initial;
+  --radius-xs: 6px;                 /* board cells */
+  --radius-sm: 12px;                /* buttons, colour swatches */
+  --radius-md: 14px;
+  --radius-lg: 16px;                /* board frame, compact panels, guide rows */
+  --radius-xl: 40px;                /* panels (tablet+), dialogs */
+  --radius-pill: 50px;              /* badges */
+  --radius-jumbo: 120px;
+  --radius-full: 9999px;            /* icon buttons */
+
+  /* Type */
+  --font-*: initial;
+  --font-display: var(--font-hanken), 'Hanken Grotesk', system-ui, sans-serif;
+  --font-body: var(--font-inter), 'Inter', system-ui, sans-serif;
+
+  --text-*: initial;
+  --text-display-xl: 82px;  --text-display-xl--line-height: 1;    --text-display-xl--font-weight: 800;
+  --text-display-lg: 62px;  --text-display-lg--line-height: 1.05; --text-display-lg--font-weight: 800;
+  --text-display-md: 56px;  --text-display-md--line-height: 1.05; --text-display-md--font-weight: 700;
+  --text-heading-lg: 48px;  --text-heading-lg--line-height: 1.1;  --text-heading-lg--font-weight: 700;
+  --text-heading-sm: 22px;  --text-heading-sm--line-height: 1.2;  --text-heading-sm--font-weight: 700;
+  --text-body-lg: 20px;     --text-body-lg--line-height: 1.4;     --text-body-lg--font-weight: 500;
+  --text-link-lg: 18px;     --text-link-lg--line-height: 1.4;     --text-link-lg--font-weight: 500;
+  --text-body: 16px;        --text-body--line-height: 1.5;        --text-body--font-weight: 400;
+  --text-link: 16px;        --text-link--line-height: 1.4;        --text-link--font-weight: 500;
+  --text-link-sm: 14px;     --text-link-sm--line-height: 1.4;     --text-link-sm--font-weight: 500;
+
+  /* Elevation: one soft, violet-tinted float. Depth otherwise comes from colour. */
+  --shadow-*: initial;
+  --shadow-float: 0 3px 68px rgba(69, 42, 124, 0.1);
+
+  /* Breakpoints */
+  --breakpoint-*: initial;
+  --breakpoint-tablet: 768px;
+  --breakpoint-laptop: 1024px;
+  --breakpoint-desktop: 1280px;
 }
+
+/* Touch device held in portrait: the top player's controls turn to face them. */
+@custom-variant facing (@media (orientation: portrait) and (pointer: coarse));
+/* Any screen wider than tall: players sit left and right of the board. */
+@custom-variant wide (@media (min-aspect-ratio: 1/1));
+/* Very short screens (phones in landscape): tighten vertical rhythm. */
+@custom-variant short (@media (max-height: 500px));
 
 @layer base {
   html, body {
     height: 100%;
-    background: var(--color-ink);
-    color: white;
-    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-body);
     overscroll-behavior: none;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
     user-select: none;
   }
-}
-
-/* Chunky, pressable button: a darker "edge" under the face that collapses on press. */
-@utility chunky {
-  --edge: 6px;
-  box-shadow: 0 var(--edge) 0 var(--shade, rgb(0 0 0 / 0.35));
-  transform: translateY(0);
-  transition: transform 90ms ease-out, box-shadow 90ms ease-out, opacity 200ms, filter 200ms;
-  &:active:not(:disabled) {
-    transform: translateY(var(--edge));
-    box-shadow: 0 0 0 var(--shade, rgb(0 0 0 / 0.35));
+  /* Canvas is never flat: a slow Blurple → magenta mesh drifts behind everything. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: -20%;
+    z-index: -1;
+    background:
+      radial-gradient(40% 35% at 15% 20%, color-mix(in oklab, var(--color-primary) 55%, transparent), transparent 70%),
+      radial-gradient(35% 30% at 85% 25%, color-mix(in oklab, var(--color-primary) 30%, var(--color-magenta) 25%), transparent 70%),
+      radial-gradient(45% 35% at 70% 90%, color-mix(in oklab, var(--color-magenta) 45%, transparent), transparent 70%),
+      var(--color-canvas);
+    animation: mesh 24s ease-in-out infinite alternate;
   }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
 }
 
+@keyframes mesh {
+  from { transform: translate3d(-4%, -3%, 0) rotate(0deg); }
+  to { transform: translate3d(4%, 3%, 0) rotate(8deg); }
+}
 @keyframes pop {
   0% { transform: scale(0.6); }
-  60% { transform: scale(1.12); }
+  60% { transform: scale(1.08); }
   100% { transform: scale(1); }
 }
 @keyframes breathe {
   0%, 100% { filter: brightness(1); }
-  50% { filter: brightness(1.22); }
+  50% { filter: brightness(1.15); }
 }
 @keyframes rise {
-  from { opacity: 0; transform: translateY(24px) scale(0.96); }
+  from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: none; }
 }
-@utility animate-pop { animation: pop 360ms cubic-bezier(.3,1.6,.5,1) both; }
-@utility animate-breathe { animation: breathe 1.6s ease-in-out infinite; }
-@utility animate-rise { animation: rise 320ms cubic-bezier(.2,.9,.3,1.2) both; }
+@utility animate-pop { animation: pop 320ms cubic-bezier(.3, 1.5, .5, 1) both; }
+@utility animate-breathe { animation: breathe 1.8s ease-in-out infinite; }
+@utility animate-rise { animation: rise 280ms cubic-bezier(.2, .8, .3, 1) both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-pop, .animate-breathe, .animate-rise { animation: none; }
+  body::before, .animate-pop, .animate-breathe, .animate-rise { animation: none; }
 }

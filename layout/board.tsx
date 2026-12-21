@@ -2,17 +2,17 @@
 
 import { useMemo } from 'react'
 import type { BoardProps, Cell } from '@/lib/board'
-import { COLOR_BY_KEY, PLAYERS } from '@/lib/constants'
+import { COLOR_BY_KEY } from '@/lib/constants'
 
-type Props = {
-  board: BoardProps
-  lastCaptured: Cell[]
-}
+type Props = { board: BoardProps; lastCaptured: Cell[] }
+
+const GUTTER = 2 // half of the 4px (spacing.xxs) gap between cells
+const RADIUS = 6 // radius.xs
 
 /**
- * The board always fits its box: the wrapper is a size container and the grid
- * takes the largest width that keeps cells square in both directions.
- * Owned cells lose their gap and rounding, so each territory reads as one blob.
+ * Sizes itself to the largest square-celled board that fits its box.
+ * A player's territory is drawn as one shape: the gap closes between cells
+ * of the same owner and only the outside corners stay rounded.
  */
 export default function GameBoard({ board, lastCaptured }: Props) {
   const rows = board.grid.length
@@ -24,43 +24,36 @@ export default function GameBoard({ board, lastCaptured }: Props) {
     board.blueAllocs.forEach(a => m.set(`${a.r},${a.c}`, 'blue'))
     return m
   }, [board])
-
   const fresh = useMemo(() => new Set(lastCaptured.map(a => `${a.r},${a.c}`)), [lastCaptured])
-  const turn = PLAYERS[board.activePlayer]
+
+  const frame = board.activePlayer === 'red' ? 'outline-red' : 'outline-primary'
 
   return (
-    <div className="relative grid h-full w-full place-items-center [container-type:size]">
+    <div className="grid h-full w-full place-items-center [container-type:size]">
       <div
-        className="rounded-[clamp(10px,3cqmin,22px)] p-[clamp(6px,1.6cqmin,14px)] transition-[box-shadow] duration-300"
-        style={{
-          width: `min(100cqw, 100cqh * ${cols / rows})`,
-          background: 'var(--color-ink-2)',
-          boxShadow: `0 0 0 3px ${turn.hex}, 0 10px 0 var(--color-ink-3), 0 0 40px -6px ${turn.hex}99`,
-        }}
+        className={`rounded-lg bg-surface-indigo p-xs shadow-float outline-2 transition-[outline-color] duration-300 ${frame}`}
+        style={{ width: `min(100cqw, (100cqh - 16px) * ${cols / rows} + 16px)` }}
       >
-        <div
-          role="grid"
-          aria-label="Game board"
-          className="grid w-full"
-          style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, aspectRatio: `${cols} / ${rows}` }}
-        >
+        <div role="grid" aria-label="Game board" className="grid w-full"
+          style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
           {board.grid.flatMap((row, r) =>
             row.map((key, c) => {
               const id = `${r},${c}`
               const who = owner.get(id)
+              const same = (dr: number, dc: number) => who !== undefined && owner.get(`${r + dr},${c + dc}`) === who
+              const t = same(-1, 0), b = same(1, 0), l = same(0, -1), rt = same(0, 1)
+              const pad = (joined: boolean) => (joined ? 0 : GUTTER)
+              const corner = (a: boolean, z: boolean) => (a || z ? 0 : RADIUS)
               const color = COLOR_BY_KEY[key]
-              const isActive = who === board.activePlayer
               return (
-                <div key={id} role="gridcell" aria-label={`${color?.label ?? ''}${who ? `, ${who}` : ''}`}
-                  className="aspect-square transition-[padding] duration-300"
-                  style={{ padding: who ? 0 : '5%' }}
-                >
+                <div key={id} role="gridcell" aria-label={`${color.label}${who ? `, ${who}` : ''}`}
+                  className="aspect-square"
+                  style={{ padding: `${pad(t)}px ${pad(rt)}px ${pad(b)}px ${pad(l)}px` }}>
                   <div
-                    className={`h-full w-full transition-[background-color,border-radius] duration-300 ${fresh.has(id) ? 'animate-pop' : ''} ${isActive ? 'animate-breathe' : ''}`}
+                    className={`h-full w-full transition-colors duration-300 ${fresh.has(id) ? 'animate-pop' : ''} ${who && who === board.activePlayer ? 'animate-breathe' : ''}`}
                     style={{
-                      backgroundColor: color?.hex,
-                      borderRadius: who ? 0 : '22%',
-                      boxShadow: who ? 'none' : `inset 0 -4px 0 ${color?.shade}55`,
+                      backgroundColor: color.hex,
+                      borderRadius: `${corner(t, l)}px ${corner(t, rt)}px ${corner(b, rt)}px ${corner(b, l)}px`,
                     }}
                   />
                 </div>

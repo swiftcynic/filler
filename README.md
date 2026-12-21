@@ -15,6 +15,15 @@ Players: Red Team vs Blue Team. Each player starts with one allocated block (Red
 - Menu, pause (resume, restart, how to play) and a split win/lose screen with confetti
 - Owned squares merge into one solid territory, and freshly captured squares pop in
 
+## Design system
+
+All colours, spacing (8px base), corner radii, type sizes and the one shadow are tokens in `app/globals.css` (`@theme`). Tailwind's default colour, radius, type and shadow scales are switched off, so the UI can only use those tokens.
+
+- Colours: indigo canvas `#0a0d3a`, raised surface `#1e2353`, Blurple `#5865f2` (main actions, Blue player), green `#35ed7e` (Play / Rematch only), magenta `#ec48bd` (badges), red `#ed4245` (Red player)
+- Spacing: `xxs 4 · xs 8 · sm 12 · md 16 · lg 20 · xl 24 · xxl 32 · section 40`
+- Radius: cells `xs 6`, buttons and swatches `sm 12`, board frame and phone panels `lg 16`, tablet+ panels and dialogs `xl 40`, badges `pill`, icon buttons `full`
+- Type: Hanken Grotesk (display, all caps) and Inter (UI), both self-hosted under SIL OFL
+
 ## Install
 
 Requirements:
